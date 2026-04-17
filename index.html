@@ -1,0 +1,665 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extra Food - Dashboard Pengelolaan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap');
+        
+        :root {
+            /* Warna Baru Sesuai Permintaan */
+            --primary: #0c4651;
+            --secondary: #e6ff2a;
+            
+            --bg-main: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        [data-theme='dark'] {
+            --bg-main: #061f24;
+            --card-bg: #0c2d34;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-color: #1a4d56;
+        }
+
+        body { 
+            font-family: 'Outfit', sans-serif; 
+            background-color: var(--bg-main); 
+            color: var(--text-main);
+            transition: all 0.3s ease;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .input-field {
+            background-color: var(--bg-main);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 0.75rem;
+            padding: 0.5rem 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary);
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: var(--border-color);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* DIGITAL CLOCK STYLING */
+        .clock-container {
+            background: var(--primary);
+            padding: 0.75rem 2rem;
+            border-radius: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        #clock {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--secondary);
+            letter-spacing: -0.02em;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            #printArea { display: block !important; }
+        }
+        
+        #printArea { display: none; }
+
+        .custom-scroll::-webkit-scrollbar { width: 5px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+
+        .profile-box {
+            width: 3.5rem;
+            height: 3.5rem;
+            object-fit: cover;
+            border-radius: 1.25rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-box:hover::after {
+            content: "EDIT";
+            position: absolute;
+            inset: 0;
+            background: rgba(12, 70, 81, 0.8);
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8px;
+            font-weight: 900;
+        }
+
+        .profile-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body class="p-4 lg:p-10">
+
+    <div id="mainContainer" class="max-w-7xl mx-auto no-print">
+        <!-- TOP NAVIGATION -->
+        <nav class="flex flex-col md:flex-row justify-between items-center mb-10 gap-6 card p-6">
+            <div class="flex items-center gap-4">
+                <div class="p-3 rounded-2xl shadow-lg" style="background-color: var(--primary); color: var(--secondary);">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-extrabold tracking-tight uppercase" style="color: var(--primary);">Extra<span style="color: var(--text-muted);">Food</span></h1>
+                    <p class="text-[10px] font-bold text-slate-400 tracking-widest uppercase">BNI Unit Cashvault</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4">
+                <!-- CLOCK -->
+                <div class="clock-container">
+                    <div id="clock">00:00:00</div>
+                </div>
+                
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleTheme()" class="p-3 rounded-xl border border-slate-200 hover:bg-slate-100 transition-colors">
+                        <svg id="themeIcon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"></svg>
+                    </button>
+
+                    <div class="flex gap-1 border-x border-slate-200 px-3">
+                        <button onclick="exportData()" class="p-2 text-[10px] font-black uppercase rounded-lg hover:bg-slate-100 flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            Backup
+                        </button>
+                        <button onclick="document.getElementById('importFile').click()" class="p-2 text-[10px] font-black uppercase rounded-lg hover:bg-slate-100 flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                            Muat
+                        </button>
+                        <input type="file" id="importFile" class="hidden" accept=".json" onchange="importData(event)">
+                    </div>
+
+                    <button onclick="printRekap()" class="px-6 py-3 text-xs font-black uppercase rounded-xl shadow-md hover:opacity-90 transition-all" style="background-color: var(--primary); color: var(--secondary);">Cetak Rekap</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- DASHBOARD STATS -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
+            <div class="lg:col-span-2 card p-8 flex flex-col md:flex-row gap-8">
+                <div class="flex-1">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Minggu / Periode</label>
+                    <input type="text" id="periodTitle" oninput="updateHeader()" class="input-field w-full text-lg font-bold uppercase" placeholder="Contoh: Minggu 1">
+                </div>
+                <div class="flex-1">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Bulan Aktif</label>
+                    <input type="text" id="monthTitle" oninput="updateHeader()" class="input-field w-full text-lg font-bold uppercase" placeholder="Contoh: April 2026">
+                </div>
+            </div>
+            <div class="card p-8 flex flex-col justify-center relative overflow-hidden" style="background-color: var(--primary); color: var(--secondary);">
+                <div class="absolute -right-4 -bottom-4 opacity-10">
+                    <svg class="w-32 h-32" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1.41 16.09V20h-2.82v-1.91c-.06-.01-.12-.02-.18-.03-2.5-.51-4.39-2.04-4.39-4.66h2.82c0 1.54 1.13 2.15 2.56 2.15 1.51 0 2.45-.66 2.45-1.5 0-.96-.75-1.46-2.5-1.91-2.16-.55-4.52-1.35-4.52-4.14 0-2.28 1.71-3.79 4.19-4.24V2h2.82v1.9c.04 0 .09.01.13.01 2.12.35 3.96 1.7 3.96 4.17h-2.82c0-1.16-.76-1.7-1.97-1.7-1.29 0-2.11.58-2.11 1.4 0 .86.81 1.25 2.58 1.71 2.37.62 4.45 1.54 4.45 4.17 0 2.59-1.99 4.19-4.44 4.63z"/></svg>
+                </div>
+                <span class="text-[10px] font-black uppercase tracking-[0.2em] mb-1 opacity-80">Estimasi Total Biaya</span>
+                <h2 id="grandTotal" class="text-4xl font-black tracking-tighter">Rp 0</h2>
+            </div>
+        </div>
+
+        <!-- SEARCH -->
+        <div class="mb-10 flex items-center gap-4 p-2 rounded-2xl shadow-inner bg-slate-100 dark:bg-slate-900/50 border border-slate-200">
+            <div class="p-3 bg-white dark:bg-slate-800 rounded-xl shadow-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: var(--primary);"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+            <input type="text" id="searchBox" oninput="renderApp()" placeholder="Cari nama pegawai..." class="w-full bg-transparent font-bold text-sm uppercase outline-none px-2">
+        </div>
+
+        <!-- EMPLOYEE CARDS -->
+        <div id="employeeGrid" class="space-y-10 mb-20"></div>
+
+        <!-- CONFIGURATION AREA -->
+        <div class="mt-20 pt-10 border-t border-dashed border-slate-300">
+            <h2 class="text-center font-black text-slate-400 text-xs uppercase tracking-[0.3em] mb-10">Konfigurasi Sistem</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="card p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="font-bold text-xs uppercase tracking-widest text-slate-400">Master Menu</h3>
+                        <button onclick="addMenuItem()" class="text-[10px] font-black px-3 py-1 rounded-full text-white" style="background-color: var(--primary);">+ Tambah</button>
+                    </div>
+                    <div class="max-h-60 overflow-y-auto custom-scroll pr-2" id="menuMasterList"></div>
+                </div>
+
+                <div class="card p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="font-bold text-xs uppercase tracking-widest text-slate-400">Daftar Pegawai</h3>
+                        <button onclick="addEmployee()" class="text-[10px] font-black px-3 py-1 rounded-full text-white" style="background-color: var(--primary);">+ Tambah</button>
+                    </div>
+                    <div class="max-h-60 overflow-y-auto custom-scroll pr-2" id="employeeMasterList"></div>
+                </div>
+
+                <div class="card p-6">
+                    <h3 class="font-bold text-xs uppercase tracking-widest text-slate-400 mb-6">Pengaturan Budget</h3>
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200">
+                            <label class="text-[9px] font-black text-slate-400 uppercase block mb-1">Limit Saldo Mingguan (Rp)</label>
+                            <input type="number" id="budgetLimitInput" onchange="updateGlobalLimit(this.value)" class="w-full bg-transparent text-xl font-black outline-none" value="125000">
+                        </div>
+                        <button onclick="createNewPeriod()" class="w-full py-4 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg hover:scale-[1.02] active:scale-95 transition-all" style="background-color: var(--primary); color: var(--secondary);">Buka Periode Baru</button>
+                        <div id="archiveList" class="flex flex-wrap gap-2 mt-4"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRINT SECTION -->
+    <div id="printArea" class="p-10 text-black bg-white"></div>
+
+    <script>
+        // --- DATA STATE ---
+        const DB_KEY = 'extra_food_pro_data_v2';
+        const DAYS = ['SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT'];
+
+        let state = JSON.parse(localStorage.getItem(DB_KEY)) || {
+            theme: 'light',
+            globalLimit: 125000,
+            menu: [
+                { id: 1, name: 'NASI KOTAK', price: 25000 },
+                { id: 2, name: 'SNACK BOX', price: 15000 },
+                { id: 3, name: 'KOPI', price: 5000 }
+            ],
+            employees: [
+                { id: 'e1', name: 'BUDI SANTOSO', photo: '' }
+            ],
+            currentArchiveId: null,
+            archives: []
+        };
+
+        if (state.archives.length === 0) {
+            const firstId = Date.now();
+            state.archives.push({
+                id: firstId,
+                title: 'MINGGU 1',
+                month: 'APRIL 2026',
+                limit: state.globalLimit,
+                data: {}
+            });
+            state.currentArchiveId = firstId;
+        }
+
+        // --- UTILS ---
+        function save() {
+            localStorage.setItem(DB_KEY, JSON.stringify(state));
+        }
+
+        function formatCurrency(num) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(num);
+        }
+
+        function getPrice(name) {
+            const item = state.menu.find(m => m.name === name.toUpperCase().trim());
+            return item ? item.price : 0;
+        }
+
+        // --- UI ACTIONS ---
+        function updateHeader() {
+            const arc = state.archives.find(a => a.id === state.currentArchiveId);
+            arc.title = document.getElementById('periodTitle').value;
+            arc.month = document.getElementById('monthTitle').value;
+            save();
+            renderArchiveButtons();
+        }
+
+        function updateGlobalLimit(val) {
+            state.globalLimit = parseInt(val) || 0;
+            const arc = state.archives.find(a => a.id === state.currentArchiveId);
+            arc.limit = state.globalLimit;
+            save();
+            renderApp();
+        }
+
+        function toggleTheme() {
+            state.theme = state.theme === 'light' ? 'dark' : 'light';
+            applyTheme();
+            save();
+        }
+
+        function applyTheme() {
+            document.documentElement.setAttribute('data-theme', state.theme);
+            const icon = document.getElementById('themeIcon');
+            if(state.theme === 'dark') {
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707m12.728 12.728L12 12m0 0l-4-4m4 4l4-4m-4 4l-4 4m4-4l4 4" stroke-width="2"></path><circle cx="12" cy="12" r="5" stroke-width="2"></circle>';
+            } else {
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>';
+            }
+        }
+
+        // --- PHOTO EDIT FEATURE ---
+        function editPhoto(empId) {
+            const emp = state.employees.find(e => e.id === empId);
+            const newPhoto = prompt("Masukkan URL Foto Baru untuk " + emp.name + ":", emp.photo);
+            if (newPhoto !== null) {
+                emp.photo = newPhoto;
+                save();
+                renderApp();
+                renderMaster();
+            }
+        }
+
+        // --- CORE LOGIC ---
+        function addMenuItem() {
+            const name = prompt("Nama Menu:");
+            const price = prompt("Harga:");
+            if(name && price) {
+                state.menu.push({ id: Date.now(), name: name.toUpperCase(), price: parseInt(price) });
+                save();
+                renderMaster();
+                updateDatalist();
+            }
+        }
+
+        function addEmployee() {
+            const name = prompt("Nama Pegawai:");
+            if(name) {
+                const photo = prompt("URL Foto (Kosongkan jika tidak ada):", "");
+                state.employees.push({ id: 'e' + Date.now(), name: name.toUpperCase(), photo: photo || '' });
+                save();
+                renderMaster();
+                renderApp();
+            }
+        }
+
+        function createNewPeriod() {
+            const title = prompt("Nama Periode Baru (misal: Minggu 2):");
+            if(title) {
+                const newId = Date.now();
+                state.archives.unshift({
+                    id: newId,
+                    title: title.toUpperCase(),
+                    month: state.archives[0].month,
+                    limit: state.globalLimit,
+                    data: {}
+                });
+                state.currentArchiveId = newId;
+                save();
+                initInputs();
+                renderApp();
+            }
+        }
+
+        function addFoodEntry(empId, day) {
+            const arc = state.archives.find(a => a.id === state.currentArchiveId);
+            if(!arc.data[empId]) arc.data[empId] = [];
+            arc.data[empId].push({ uid: Date.now(), day, name: '', qty: 1 });
+            save();
+            renderApp();
+        }
+
+        function updateEntry(empId, uid, field, val) {
+            const arc = state.archives.find(a => a.id === state.currentArchiveId);
+            const entry = arc.data[empId].find(e => e.uid == uid);
+            entry[field] = field === 'qty' ? (parseInt(val) || 0) : val.toUpperCase();
+            save();
+            renderApp();
+        }
+
+        function deleteEntry(empId, uid) {
+            const arc = state.archives.find(a => a.id === state.currentArchiveId);
+            arc.data[empId] = arc.data[empId].filter(e => e.uid != uid);
+            save();
+            renderApp();
+        }
+
+        function exportData() {
+            const data = JSON.stringify(state);
+            const blob = new Blob([data], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ExtraFood_Backup_${new Date().toLocaleDateString('id-ID')}.json`;
+            a.click();
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedState = JSON.parse(e.target.result);
+                    if (confirm("Apakah Anda yakin ingin memuat cadangan ini? Data saat ini akan ditimpa.")) {
+                        state = importedState;
+                        save();
+                        location.reload();
+                    }
+                } catch (err) {
+                    alert("File tidak valid!");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // --- RENDERING ---
+        function renderMaster() {
+            const menuList = document.getElementById('menuMasterList');
+            menuList.innerHTML = state.menu.map((m, i) => `
+                <div class="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-800">
+                    <span class="text-[10px] font-bold uppercase">${m.name}</span>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-mono">${formatCurrency(m.price)}</span>
+                        <button onclick="state.menu.splice(${i},1);save();renderMaster();renderApp();" class="text-red-400 font-bold px-2">×</button>
+                    </div>
+                </div>
+            `).join('');
+
+            const empList = document.getElementById('employeeMasterList');
+            empList.innerHTML = state.employees.map((e, i) => `
+                <div class="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-800 group">
+                    <div class="flex items-center gap-2">
+                        <div class="w-6 h-6 rounded-full overflow-hidden bg-slate-200 flex items-center justify-center text-[8px] font-bold">
+                            ${e.photo ? `<img src="${e.photo}" class="w-full h-full object-cover">` : e.name.charAt(0)}
+                        </div>
+                        <span class="text-[10px] font-bold uppercase">${e.name}</span>
+                    </div>
+                    <button onclick="if(confirm('Hapus pegawai?')){state.employees.splice(${i},1);save();renderMaster();renderApp();}" class="text-red-400 font-bold px-2 opacity-0 group-hover:opacity-100">×</button>
+                </div>
+            `).join('');
+
+            renderArchiveButtons();
+        }
+
+        function renderArchiveButtons() {
+            const container = document.getElementById('archiveList');
+            container.innerHTML = state.archives.map(a => `
+                <button onclick="state.currentArchiveId = ${a.id}; initInputs(); renderApp();" 
+                    class="px-3 py-1.5 text-[9px] font-black rounded-lg border transition-all ${state.currentArchiveId === a.id ? 'bg-primary text-secondary border-primary' : 'bg-white dark:bg-slate-800 text-slate-400 border-slate-200 dark:border-slate-700'}"
+                    style="${state.currentArchiveId === a.id ? 'background-color: var(--primary); color: var(--secondary);' : ''}">
+                    ${a.title}
+                </button>
+            `).join('');
+        }
+
+        function renderApp() {
+            const arc = state.archives.find(a => a.id === state.currentArchiveId);
+            const search = document.getElementById('searchBox').value.toUpperCase();
+            const grid = document.getElementById('employeeGrid');
+            grid.innerHTML = '';
+            
+            let totalBiayaSeluruhnya = 0;
+
+            state.employees.filter(e => e.name.includes(search)).forEach(emp => {
+                const data = arc.data[emp.id] || [];
+                const totalUsed = data.reduce((acc, curr) => acc + (getPrice(curr.name) * curr.qty), 0);
+                const percentage = Math.min((totalUsed / arc.limit) * 100, 100);
+                totalBiayaSeluruhnya += totalUsed;
+
+                const color = percentage > 90 ? '#ef4444' : (percentage > 50 ? '#f59e0b' : '#0c4651');
+
+                const card = document.createElement('div');
+                card.className = "card p-8 transition-all hover:shadow-xl hover:border-primary/20";
+                card.innerHTML = `
+                    <div class="flex flex-col md:flex-row justify-between items-start gap-6 mb-8">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-5">
+                                <div onclick="editPhoto('${emp.id}')" class="profile-box shadow-lg">
+                                    ${emp.photo 
+                                        ? `<img src="${emp.photo}" onerror="this.parentElement.innerHTML='<span class=\'text-secondary font-black text-xl\'>${emp.name.charAt(0)}</span>'">` 
+                                        : `<span class="text-secondary font-black text-xl">${emp.name.charAt(0)}</span>`
+                                    }
+                                </div>
+                                <div>
+                                    <h3 class="text-2xl font-black tracking-tighter uppercase leading-tight" style="color: var(--primary);">${emp.name}</h3>
+                                    <button onclick="printUser('${emp.id}')" class="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-2 hover:text-primary transition-colors flex items-center gap-1">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                                        Cetak Laporan Rinci
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="w-full md:w-80">
+                            <div class="flex justify-between mb-2">
+                                <div class="text-left">
+                                    <p class="text-[9px] font-black text-slate-400 uppercase mb-1">Terpakai</p>
+                                    <p class="text-xl font-black">${formatCurrency(totalUsed)}</p>
+                                </div>
+                                <div class="text-right border-l border-slate-200 dark:border-slate-700 pl-4">
+                                    <p class="text-[9px] font-black text-slate-400 uppercase mb-1">Sisa</p>
+                                    <p class="text-xl font-black" style="color: var(--primary);">${formatCurrency(Math.max(arc.limit - totalUsed, 0))}</p>
+                                </div>
+                            </div>
+                            <div class="progress-bar mt-4">
+                                <div class="progress-fill" style="width: ${percentage}%; background-color: ${color}"></div>
+                            </div>
+                            <div class="flex justify-between mt-1 text-[9px] font-black uppercase text-slate-400">
+                                <span>Limit: ${formatCurrency(arc.limit)}</span>
+                                <span style="color: ${color}">${Math.round(percentage)}%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                        ${DAYS.map(day => {
+                            const entries = data.filter(d => d.day === day);
+                            return `
+                                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/30 border border-slate-100 dark:border-slate-800">
+                                    <div class="flex justify-between items-center mb-4">
+                                        <p class="text-[10px] font-black text-slate-400 tracking-[0.2em] uppercase">${day}</p>
+                                        <button onclick="addFoodEntry('${emp.id}', '${day}')" class="w-6 h-6 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-black text-xs shadow-sm hover:scale-110 active:scale-95 transition-all flex items-center justify-center" style="color: var(--primary);">+</button>
+                                    </div>
+                                    <div class="space-y-3">
+                                        ${entries.map(ent => `
+                                            <div class="bg-white dark:bg-slate-800 p-3 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 relative group transition-all hover:ring-2 hover:ring-primary/20">
+                                                <button onclick="deleteEntry('${emp.id}', ${ent.uid})" class="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full text-[10px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg z-10">×</button>
+                                                <input list="menuOptions" value="${ent.name}" 
+                                                    onchange="updateEntry('${emp.id}', ${ent.uid}, 'name', this.value)"
+                                                    class="w-full bg-transparent text-[10px] font-bold uppercase outline-none mb-1" placeholder="PILIH MENU...">
+                                                <div class="flex justify-between items-center pt-1 border-t border-slate-50 dark:border-slate-700 mt-1">
+                                                    <input type="number" value="${ent.qty}" 
+                                                        onchange="updateEntry('${emp.id}', ${ent.uid}, 'qty', this.value)"
+                                                        class="w-8 bg-slate-50 dark:bg-slate-900 rounded text-[10px] font-bold text-center outline-none">
+                                                    <span class="text-[10px] font-black text-slate-900 dark:text-slate-100">${formatCurrency(getPrice(ent.name) * ent.qty)}</span>
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                        ${entries.length === 0 ? `<p class="text-[9px] text-center text-slate-300 italic py-4 font-medium uppercase tracking-widest">- Kosong -</p>` : ''}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            document.getElementById('grandTotal').innerText = formatCurrency(totalBiayaSeluruhnya);
+        }
+
+        function initInputs() {
+            const arc = state.archives.find(a => a.id === state.currentArchiveId);
+            document.getElementById('periodTitle').value = arc.title;
+            document.getElementById('monthTitle').value = arc.month;
+            document.getElementById('budgetLimitInput').value = arc.limit;
+        }
+
+        function printRekap() {
+            const arc = state.archives.find(a => a.id === state.currentArchiveId);
+            let total = 0;
+            let rows = state.employees.map((e, i) => {
+                const entries = arc.data[e.id] || [];
+                const sub = entries.reduce((acc, curr) => acc + (getPrice(curr.name) * curr.qty), 0);
+                total += sub;
+                return `<tr><td style="padding:8px;border:1px solid #000;text-align:center;">${i+1}</td><td style="padding:8px;border:1px solid #000;">${e.name}</td><td style="padding:8px;border:1px solid #000;text-align:right;">${formatCurrency(sub)}</td></tr>`;
+            }).join('');
+
+            document.getElementById('printArea').innerHTML = `
+                <div style="text-align:center;margin-bottom:30px;font-family:sans-serif;">
+                    <h1 style="margin:0;text-transform:uppercase;color:#0c4651;">Laporan Rekap Extra Food</h1>
+                    <p style="margin:5px 0;font-weight:bold;">${arc.title} - ${arc.month}</p>
+                </div>
+                <table style="width:100%;border-collapse:collapse;font-size:12px;font-family:sans-serif;">
+                    <thead>
+                        <tr style="background:#0c4651;color:#e6ff2a;">
+                            <th style="padding:10px;border:1px solid #000;">NO</th>
+                            <th style="padding:10px;border:1px solid #000;">NAMA PEGAWAI</th>
+                            <th style="padding:10px;border:1px solid #000;">TOTAL BIAYA</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                    <tfoot>
+                        <tr style="background:#f1f5f9;">
+                            <th colspan="2" style="padding:10px;border:1px solid #000;text-align:right;">GRAND TOTAL</th>
+                            <th style="padding:10px;border:1px solid #000;text-align:right;">${formatCurrency(total)}</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            `;
+            window.print();
+        }
+
+        function printUser(id) {
+            const arc = state.archives.find(a => a.id === state.currentArchiveId);
+            const emp = state.employees.find(e => e.id === id);
+            const data = arc.data[id] || [];
+            let total = 0;
+
+            let html = `<div style="text-align:center;margin-bottom:20px;font-family:sans-serif;"><h2 style="color:#0c4651;margin:0;">RINCIAN KONSUMSI</h2><h1 style="margin:5px 0;text-transform:uppercase;">${emp.name}</h1><p>${arc.title} - ${arc.month}</p></div><hr style="border:1px solid #0c4651;">`;
+            
+            DAYS.forEach(day => {
+                const dayEntries = data.filter(d => d.day === day);
+                if(dayEntries.length > 0) {
+                    html += `<div style="margin-top:15px;font-family:sans-serif;"><strong style="background:#0c4651;color:#e6ff2a;padding:2px 10px;border-radius:4px;">${day}</strong><table style="width:100%;margin-top:8px;border-bottom:1px solid #eee;">`;
+                    dayEntries.forEach(ent => {
+                        const cost = getPrice(ent.name) * ent.qty;
+                        total += cost;
+                        html += `<tr><td style="padding:4px 0;">${ent.name}</td><td style="text-align:center;width:50px;">${ent.qty}x</td><td style="text-align:right;width:120px;">${formatCurrency(cost)}</td></tr>`;
+                    });
+                    html += `</table></div>`;
+                }
+            });
+
+            html += `<div style="text-align:right;margin-top:30px;font-family:sans-serif;border-top:2px solid #0c4651;padding-top:10px;"><h3 style="margin:0;">TOTAL AKUMULASI: ${formatCurrency(total)}</h3></div>`;
+            document.getElementById('printArea').innerHTML = html;
+            window.print();
+        }
+
+        function updateDatalist() {
+            let dl = document.getElementById('menuOptions');
+            if(!dl) {
+                dl = document.createElement('datalist');
+                dl.id = 'menuOptions';
+                document.body.appendChild(dl);
+            }
+            dl.innerHTML = state.menu.map(m => `<option value="${m.name}">`).join('');
+        }
+
+        // --- RUN ---
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }, 1000);
+
+        window.onload = () => {
+            applyTheme();
+            initInputs();
+            renderMaster();
+            renderApp();
+            updateDatalist();
+        };
+    </script>
+</body>
+</html>
