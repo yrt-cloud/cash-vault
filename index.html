@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -9,10 +9,8 @@
         @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap');
         
         :root {
-            /* Warna Baru Sesuai Permintaan */
             --primary: #0c4651;
             --secondary: #e6ff2a;
-            
             --bg-main: #f8fafc;
             --card-bg: #ffffff;
             --text-main: #1e293b;
@@ -68,7 +66,6 @@
             transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        /* DIGITAL CLOCK STYLING */
         .clock-container {
             background: var(--primary);
             padding: 0.75rem 2rem;
@@ -144,12 +141,11 @@
                 </div>
                 <div>
                     <h1 class="text-2xl font-extrabold tracking-tight uppercase" style="color: var(--primary);">Extra<span style="color: var(--text-muted);">Food</span></h1>
-                    <p class="text-[10px] font-bold text-slate-400 tracking-widest uppercase">BNI Unit Cashvault</p>
+                    <p class="text-[10px] font-bold text-slate-400 tracking-widest uppercase">Pusat Pengelolaan Konsumsi</p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-4">
-                <!-- CLOCK -->
                 <div class="clock-container">
                     <div id="clock">00:00:00</div>
                 </div>
@@ -236,7 +232,7 @@
                             <input type="number" id="budgetLimitInput" onchange="updateGlobalLimit(this.value)" class="w-full bg-transparent text-xl font-black outline-none" value="125000">
                         </div>
                         <button onclick="createNewPeriod()" class="w-full py-4 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg hover:scale-[1.02] active:scale-95 transition-all" style="background-color: var(--primary); color: var(--secondary);">Buka Periode Baru</button>
-                        <div id="archiveList" class="flex flex-wrap gap-2 mt-4"></div>
+                        <div id="archiveList" class="flex flex-col gap-2 mt-4"></div>
                     </div>
                 </div>
             </div>
@@ -266,15 +262,16 @@
             archives: []
         };
 
-        if (state.archives.length === 0) {
+        // Initialize state if empty
+        if (!state.archives || state.archives.length === 0) {
             const firstId = Date.now();
-            state.archives.push({
+            state.archives = [{
                 id: firstId,
                 title: 'MINGGU 1',
                 month: 'APRIL 2026',
                 limit: state.globalLimit,
                 data: {}
-            });
+            }];
             state.currentArchiveId = firstId;
         }
 
@@ -288,6 +285,7 @@
         }
 
         function getPrice(name) {
+            if (!name) return 0;
             const item = state.menu.find(m => m.name === name.toUpperCase().trim());
             return item ? item.price : 0;
         }
@@ -295,6 +293,7 @@
         // --- UI ACTIONS ---
         function updateHeader() {
             const arc = state.archives.find(a => a.id === state.currentArchiveId);
+            if (!arc) return;
             arc.title = document.getElementById('periodTitle').value;
             arc.month = document.getElementById('monthTitle').value;
             save();
@@ -304,7 +303,7 @@
         function updateGlobalLimit(val) {
             state.globalLimit = parseInt(val) || 0;
             const arc = state.archives.find(a => a.id === state.currentArchiveId);
-            arc.limit = state.globalLimit;
+            if (arc) arc.limit = state.globalLimit;
             save();
             renderApp();
         }
@@ -325,7 +324,6 @@
             }
         }
 
-        // --- PHOTO EDIT FEATURE ---
         function editPhoto(empId) {
             const emp = state.employees.find(e => e.id === empId);
             const newPhoto = prompt("Masukkan URL Foto Baru untuk " + emp.name + ":", emp.photo);
@@ -337,7 +335,6 @@
             }
         }
 
-        // --- CORE LOGIC ---
         function addMenuItem() {
             const name = prompt("Nama Menu:");
             const price = prompt("Harga:");
@@ -364,10 +361,11 @@
             const title = prompt("Nama Periode Baru (misal: Minggu 2):");
             if(title) {
                 const newId = Date.now();
+                const lastMonth = state.archives.length > 0 ? state.archives[0].month : 'APRIL 2026';
                 state.archives.unshift({
                     id: newId,
                     title: title.toUpperCase(),
-                    month: state.archives[0].month,
+                    month: lastMonth,
                     limit: state.globalLimit,
                     data: {}
                 });
@@ -375,6 +373,24 @@
                 save();
                 initInputs();
                 renderApp();
+                renderArchiveButtons();
+            }
+        }
+
+        function deletePeriod(id) {
+            if (state.archives.length <= 1) {
+                alert("Minimal harus ada satu periode aktif.");
+                return;
+            }
+            if (confirm("Apakah Anda yakin ingin menghapus periode ini? Semua data di dalamnya akan hilang.")) {
+                state.archives = state.archives.filter(a => a.id !== id);
+                if (state.currentArchiveId === id) {
+                    state.currentArchiveId = state.archives[0].id;
+                }
+                save();
+                initInputs();
+                renderApp();
+                renderArchiveButtons();
             }
         }
 
@@ -388,10 +404,13 @@
 
         function updateEntry(empId, uid, field, val) {
             const arc = state.archives.find(a => a.id === state.currentArchiveId);
-            const entry = arc.data[empId].find(e => e.uid == uid);
-            entry[field] = field === 'qty' ? (parseInt(val) || 0) : val.toUpperCase();
-            save();
-            renderApp();
+            const entryList = arc.data[empId] || [];
+            const entry = entryList.find(e => e.uid == uid);
+            if (entry) {
+                entry[field] = field === 'qty' ? (parseInt(val) || 0) : val.toUpperCase();
+                save();
+                renderApp();
+            }
         }
 
         function deleteEntry(empId, uid) {
@@ -462,16 +481,22 @@
         function renderArchiveButtons() {
             const container = document.getElementById('archiveList');
             container.innerHTML = state.archives.map(a => `
-                <button onclick="state.currentArchiveId = ${a.id}; initInputs(); renderApp();" 
-                    class="px-3 py-1.5 text-[9px] font-black rounded-lg border transition-all ${state.currentArchiveId === a.id ? 'bg-primary text-secondary border-primary' : 'bg-white dark:bg-slate-800 text-slate-400 border-slate-200 dark:border-slate-700'}"
-                    style="${state.currentArchiveId === a.id ? 'background-color: var(--primary); color: var(--secondary);' : ''}">
-                    ${a.title}
-                </button>
+                <div class="flex items-center group">
+                    <button onclick="state.currentArchiveId = ${a.id}; initInputs(); renderApp(); renderArchiveButtons();" 
+                        class="flex-1 px-3 py-1.5 text-[9px] font-black rounded-l-lg border transition-all ${state.currentArchiveId === a.id ? 'bg-primary text-secondary border-primary' : 'bg-white dark:bg-slate-800 text-slate-400 border-slate-200 dark:border-slate-700'}"
+                        style="${state.currentArchiveId === a.id ? 'background-color: var(--primary); color: var(--secondary);' : ''}">
+                        ${a.title}
+                    </button>
+                    <button onclick="deletePeriod(${a.id})" class="px-2 py-1.5 bg-red-50 text-red-500 border border-l-0 border-slate-200 dark:border-slate-700 rounded-r-lg hover:bg-red-500 hover:text-white transition-colors text-[10px] font-bold">
+                        ×
+                    </button>
+                </div>
             `).join('');
         }
 
         function renderApp() {
             const arc = state.archives.find(a => a.id === state.currentArchiveId);
+            if (!arc) return;
             const search = document.getElementById('searchBox').value.toUpperCase();
             const grid = document.getElementById('employeeGrid');
             grid.innerHTML = '';
@@ -567,6 +592,7 @@
 
         function initInputs() {
             const arc = state.archives.find(a => a.id === state.currentArchiveId);
+            if (!arc) return;
             document.getElementById('periodTitle').value = arc.title;
             document.getElementById('monthTitle').value = arc.month;
             document.getElementById('budgetLimitInput').value = arc.limit;
@@ -618,7 +644,7 @@
             DAYS.forEach(day => {
                 const dayEntries = data.filter(d => d.day === day);
                 if(dayEntries.length > 0) {
-                    html += `<div style="margin-top:15px;font-family:sans-serif;"><strong style="background:#0c4651;color:#e6ff2a;padding:2px 10px;border-radius:4px;">${day}</strong><table style="width:100%;margin-top:8px;border-bottom:1px solid #eee;">`;
+                    html += `<div style="margin-top:15px;font-family:sans-serif;"><strong style="background:#0c4651;color:#e6ff2a;padding:2px 10px;border-radius:4px;">${day}</strong><table style="width:100%;margin-top:5px;border-bottom:1px solid #eee;border-collapse:collapse;">`;
                     dayEntries.forEach(ent => {
                         const cost = getPrice(ent.name) * ent.qty;
                         total += cost;
